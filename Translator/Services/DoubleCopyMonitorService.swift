@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import os
 
 // MARK: - Protocol
 /// Watches for ⌘C pressed twice in any app. Needs the Accessibility permission.
@@ -18,6 +19,7 @@ protocol DoubleCopyMonitorServiceProtocol: AnyObject {
 @MainActor
 final class NSEventDoubleCopyMonitorService: DoubleCopyMonitorServiceProtocol {
     private static let cKeyCode: UInt16 = 8
+    private static let log = Logger(subsystem: "com.serhii.Translator", category: "doubleCopy")
 
     private var monitor: Any?
     private var detector = DoubleCopyDetector()
@@ -42,13 +44,18 @@ final class NSEventDoubleCopyMonitorService: DoubleCopyMonitorServiceProtocol {
             guard isPlainCommandC else { return }
             let time = event.timestamp
             Task { @MainActor [weak self] in
-                guard let self, self.detector.registerPress(at: time) else { return }
+                guard let self else { return }
+                guard self.detector.registerPress(at: time) else { return }
                 onTrigger()
             }
         }
+        let installed = monitor != nil
+        let trusted = isTrusted
+        Self.log.notice("monitor started: installed \(installed, privacy: .public), trusted \(trusted, privacy: .public)")
     }
 
     func stop() {
+        if monitor != nil { Self.log.notice("monitor stopped") }
         if let monitor {
             NSEvent.removeMonitor(monitor)
         }

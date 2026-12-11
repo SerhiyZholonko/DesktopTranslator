@@ -69,6 +69,8 @@ en (базова) + uk у `Translator/Resources/Localizable.xcstrings` (ключ
 
 ```bash
 xcodebuild -project Translator.xcodeproj -scheme Translator -configuration Release -destination 'platform=macOS' -derivedDataPath build build
+# Install build is signed with the Apple Development cert (stable Accessibility grant): add
+#   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development: Serhii Zholonko (8AY84PRN66)" DEVELOPMENT_TEAM=FUF7HHD92K
 rm -rf /Applications/Translator.app && cp -R build/Build/Products/Release/Translator.app /Applications/
 scripts/set-app-icon.sh path/to/icon-1024.png   # fill AppIcon from one square PNG (>=1024)
 swift scripts/generate-placeholder-icon.swift out.png   # temporary icon; the current AppIcon is this placeholder

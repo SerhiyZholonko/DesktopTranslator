@@ -85,6 +85,19 @@ final class DoubleCopyCoordinator {
         onText(text)
         requestCount += 1
         showWindow?()
-        NSApplication.shared.activate()
+        await bringWindowToFront()
+    }
+
+    /// The copy happens in another app, which stays frontmost unless we raise the window ourselves.
+    private func bringWindowToFront() async {
+        // Give SwiftUI a moment to create the window when it was closed or never opened.
+        try? await Task.sleep(for: .milliseconds(80))
+        // The cooperative `activate()` is refused while another app is active; this one is not.
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        let candidates = NSApplication.shared.windows.filter { $0.canBecomeMain && !($0 is NSPanel) }
+        let window = candidates.first { $0.frameAutosaveName == "main" } ?? candidates.first
+        window?.deminiaturize(nil)
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 }
