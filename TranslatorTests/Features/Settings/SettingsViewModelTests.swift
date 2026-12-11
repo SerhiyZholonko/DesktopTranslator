@@ -14,6 +14,7 @@ extension ContainerDependentTests {
         let dock: MockDockVisibilityService
         let loginItem: MockLaunchAtLoginService
         let monitor: MockDoubleCopyMonitorService
+        let screen: MockScreenTextReader
 
         init() throws {
             Container.shared.reset()
@@ -30,8 +31,104 @@ extension ContainerDependentTests {
             let monitorMock = MockDoubleCopyMonitorService()
             Container.shared.doubleCopyMonitorService.register { monitorMock }
             monitor = monitorMock
+            let screenMock = MockScreenTextReader()
+            screenMock.hasPermission = false
+            Container.shared.screenTextReader.register { screenMock }
+            screen = screenMock
             self.store = store
             dock = dockMock
+        }
+
+        // MARK: - Translate on hover
+
+        @Test("hover translation is off by default and asks for nothing")
+        func hoverOffByDefault() {
+            let sut = SettingsViewModel()
+
+            #expect(sut.translateOnHover == false)
+            #expect(sut.hoverNeedsScreenRecording == false)
+            #expect(sut.hoverNeedsAccessibility == false)
+            #expect(screen.permissionRequests == 0)
+        }
+
+        @Test("turning it on asks for both missing permissions and flags them")
+        func hoverAsksForPermissions() {
+            monitor.isTrusted = false
+            screen.hasPermission = false
+            let sut = SettingsViewModel()
+
+            sut.setTranslateOnHover(true)
+
+            #expect(sut.translateOnHover)
+            #expect(screen.permissionRequests == 1)
+            #expect(monitor.permissionRequests == 1)
+            #expect(sut.hoverNeedsScreenRecording)
+            #expect(sut.hoverNeedsAccessibility)
+        }
+
+        @Test("turning it on with both permissions does not ask again")
+        func hoverWithPermissions() {
+            monitor.isTrusted = true
+            screen.hasPermission = true
+            let sut = SettingsViewModel()
+
+            sut.setTranslateOnHover(true)
+
+            #expect(screen.permissionRequests == 0)
+            #expect(monitor.permissionRequests == 0)
+            #expect(sut.hoverNeedsScreenRecording == false)
+            #expect(sut.hoverNeedsAccessibility == false)
+        }
+
+        @Test("only the missing permission is requested")
+        func hoverAsksOnlyForMissing() {
+            monitor.isTrusted = true
+            screen.hasPermission = false
+            let sut = SettingsViewModel()
+
+            sut.setTranslateOnHover(true)
+
+            #expect(screen.permissionRequests == 1)
+            #expect(monitor.permissionRequests == 0)
+            #expect(sut.hoverNeedsScreenRecording)
+            #expect(sut.hoverNeedsAccessibility == false)
+        }
+
+        @Test("turning it off asks for nothing and clears the flags")
+        func hoverOffClearsFlags() {
+            let sut = SettingsViewModel()
+            sut.setTranslateOnHover(true)
+
+            sut.setTranslateOnHover(false)
+
+            #expect(sut.hoverNeedsScreenRecording == false)
+            #expect(sut.hoverNeedsAccessibility == false)
+            #expect(screen.permissionRequests == 1)
+        }
+
+        @Test("the screen recording flag clears after the user grants it")
+        func hoverScreenRecordingRefresh() {
+            let sut = SettingsViewModel()
+            sut.setTranslateOnHover(true)
+            screen.hasPermission = true
+
+            sut.refreshScreenRecording()
+
+            #expect(sut.hoverNeedsScreenRecording == false)
+        }
+
+        @Test("the choice is saved and independent of double ⌘C and the entry toggles")
+        func hoverPersists() {
+            let sut = SettingsViewModel()
+            sut.setTranslateOnHover(true)
+
+            sut.setTranslateOnDoubleCopy(true)
+            sut.setShowInDock(false)
+
+            let saved = store.load()
+            #expect(saved.translateOnHover)
+            #expect(saved.translateOnDoubleCopy)
+            #expect(SettingsViewModel().translateOnHover)
         }
 
         // MARK: - Double ⌘C

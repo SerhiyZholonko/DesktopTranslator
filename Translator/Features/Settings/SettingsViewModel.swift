@@ -18,6 +18,13 @@ final class SettingsViewModel {
     /// The feature is on, but without the Accessibility permission it cannot see the key presses.
     var doubleCopyNeedsPermission: Bool { translateOnDoubleCopy && !isAccessibilityTrusted }
 
+    private(set) var translateOnHover = AppSettings.default.translateOnHover
+    private(set) var hasScreenRecordingPermission = false
+    /// Hover translation reads the screen, so it needs Screen Recording ...
+    var hoverNeedsScreenRecording: Bool { translateOnHover && !hasScreenRecordingPermission }
+    /// ... and Accessibility, to see the Option key while another app is active.
+    var hoverNeedsAccessibility: Bool { translateOnHover && !isAccessibilityTrusted }
+
     private(set) var launchAtLogin = false
     /// Registered, but the user still has to allow it in System Settings → Login Items.
     private(set) var launchAtLoginNeedsApproval = false
@@ -28,6 +35,7 @@ final class SettingsViewModel {
     @ObservationIgnored @Injected(\.dockVisibilityService) private var dock
     @ObservationIgnored @Injected(\.launchAtLoginService) private var loginItem
     @ObservationIgnored @Injected(\.doubleCopyMonitorService) private var doubleCopyMonitor
+    @ObservationIgnored @Injected(\.screenTextReader) private var screenReader
 
     /// Loads the saved settings and applies the Dock state, so it matches from the first moment of the launch.
     init() {
@@ -35,9 +43,11 @@ final class SettingsViewModel {
         showInMenuBar = settings.showInMenuBar
         showInDock = settings.showInDock
         translateOnDoubleCopy = settings.translateOnDoubleCopy
+        translateOnHover = settings.translateOnHover
         dock.setVisible(settings.showInDock)
         refreshLaunchAtLogin()
         refreshAccessibility()
+        refreshScreenRecording()
     }
 
     // MARK: - Actions
@@ -68,6 +78,23 @@ final class SettingsViewModel {
         isAccessibilityTrusted = doubleCopyMonitor.isTrusted
     }
 
+    /// Turning it on asks for the permissions that are missing.
+    func setTranslateOnHover(_ value: Bool) {
+        translateOnHover = value
+        store.save(currentSettings)
+        if value {
+            if !screenReader.hasPermission { screenReader.requestPermission() }
+            if !doubleCopyMonitor.isTrusted { doubleCopyMonitor.requestPermission() }
+        }
+        refreshScreenRecording()
+        refreshAccessibility()
+    }
+
+    /// Re-reads the permission (the user may have just granted it in System Settings).
+    func refreshScreenRecording() {
+        hasScreenRecordingPermission = screenReader.hasPermission
+    }
+
     func setLaunchAtLogin(_ value: Bool) {
         launchAtLoginError = nil
         do {
@@ -89,7 +116,8 @@ final class SettingsViewModel {
         AppSettings(
             showInMenuBar: showInMenuBar,
             showInDock: showInDock,
-            translateOnDoubleCopy: translateOnDoubleCopy
+            translateOnDoubleCopy: translateOnDoubleCopy,
+            translateOnHover: translateOnHover
         )
     }
 

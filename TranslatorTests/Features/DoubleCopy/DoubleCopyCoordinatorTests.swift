@@ -137,6 +137,7 @@ extension ContainerDependentTests {
             Container.shared.appSettingsStore.register { store }
             Container.shared.dockVisibilityService.register { MockDockVisibilityService() }
             Container.shared.launchAtLoginService.register { MockLaunchAtLoginService() }
+            Container.shared.screenTextReader.register { MockScreenTextReader() }
             let settings = SettingsViewModel()
             let sut = makeSUT(clipboard: nil, recorder: Recorder())
 

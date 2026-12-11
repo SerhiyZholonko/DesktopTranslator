@@ -109,4 +109,68 @@ struct UserDefaultsAppSettingsStoreTests {
 
         #expect(UserDefaultsAppSettingsStore(defaults: defaults).load().translateOnDoubleCopy == false)
     }
+
+    // MARK: - Translate on hover
+
+    @Test("hover translation is off by default")
+    func hoverOffByDefault() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(UserDefaultsAppSettingsStore(defaults: defaults).load().translateOnHover == false)
+    }
+
+    @Test("hover translation round-trips on and off", arguments: [true, false])
+    func hoverRoundTrips(_ isOn: Bool) throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UserDefaultsAppSettingsStore(defaults: defaults)
+
+        store.save(AppSettings(showInMenuBar: true, showInDock: true, translateOnHover: isOn))
+
+        #expect(store.load().translateOnHover == isOn)
+        #expect(defaults.object(forKey: UserDefaultsAppSettingsStore.translateOnHoverKey) as? Bool == isOn)
+    }
+
+    @Test("hover and double ⌘C are stored independently")
+    func hoverIndependentOfDoubleCopy() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UserDefaultsAppSettingsStore(defaults: defaults)
+
+        store.save(AppSettings(
+            showInMenuBar: true, showInDock: true, translateOnDoubleCopy: true, translateOnHover: false
+        ))
+        #expect(store.load().translateOnDoubleCopy)
+        #expect(store.load().translateOnHover == false)
+
+        store.save(AppSettings(
+            showInMenuBar: true, showInDock: true, translateOnDoubleCopy: false, translateOnHover: true
+        ))
+        #expect(store.load().translateOnDoubleCopy == false)
+        #expect(store.load().translateOnHover)
+    }
+
+    @Test("resetting an invalid entry combination keeps the hover choice")
+    func invalidCombinationKeepsHover() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: UserDefaultsAppSettingsStore.showInMenuBarKey)
+        defaults.set(false, forKey: UserDefaultsAppSettingsStore.showInDockKey)
+        defaults.set(true, forKey: UserDefaultsAppSettingsStore.translateOnHoverKey)
+
+        let settings = UserDefaultsAppSettingsStore(defaults: defaults).load()
+
+        #expect(settings.showInMenuBar && settings.showInDock)
+        #expect(settings.translateOnHover)
+    }
+
+    @Test("a non-boolean stored hover value is treated as off")
+    func nonBooleanHoverIsOff() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("yes", forKey: UserDefaultsAppSettingsStore.translateOnHoverKey)
+
+        #expect(UserDefaultsAppSettingsStore(defaults: defaults).load().translateOnHover == false)
+    }
 }

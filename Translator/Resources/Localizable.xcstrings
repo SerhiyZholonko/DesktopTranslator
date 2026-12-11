@@ -98,6 +98,28 @@
         }
       }
     },
+    "Allow Translator in Privacy & Security → Screen Recording, then reopen this window.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте Translator у Приватність і безпека → Запис екрана, потім відкрийте це вікно знову."
+          }
+        }
+      }
+    },
+    "Allow Translator in Privacy & Security → Screen Recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте Translator у Приватність і безпека → Запис екрана."
+          }
+        }
+      }
+    },
     "Allow Translator in System Settings → General → Login Items.": {
       "extractionState": "manual",
       "localizations": {
@@ -204,6 +226,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдалося визначити мову тексту."
+          }
+        }
+      }
+    },
+    "Could not read text from the screen: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати текст з екрана: %@"
           }
         }
       }
@@ -413,6 +446,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте Translator, щоб завантажити мови"
+          }
+        }
+      }
+    },
+    "Point at text in any app and hold ⌥ to translate its paragraph.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведіть курсор на текст у будь-якій програмі й утримуйте ⌥, щоб перекласти його абзац."
           }
         }
       }
@@ -659,6 +703,17 @@
         }
       }
     },
+    "Translate on hover (hold ⌥)": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переклад при наведенні (утримуйте ⌥)"
+          }
+        }
+      }
+    },
     "Translation": {
       "extractionState": "manual",
       "localizations": {
@@ -688,6 +743,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тут з’являться ваші переклади."
+          }
+        }
+      }
+    },
+    "no screen under the cursor": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "немає екрана під курсором"
+          }
+        }
+      }
+    },
+    "nothing to capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нічого захоплювати"
           }
         }
       }

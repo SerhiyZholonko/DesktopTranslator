@@ -31,6 +31,15 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Translate on hover (hold ⌥)", isOn: Binding(
+                    get: { viewModel.translateOnHover },
+                    set: { viewModel.setTranslateOnHover($0) }
+                ))
+            } footer: {
+                hoverFooter
+            }
+
+            Section {
                 Toggle("Launch at login", isOn: Binding(
                     get: { viewModel.launchAtLogin },
                     set: { viewModel.setLaunchAtLogin($0) }
@@ -42,6 +51,7 @@ struct SettingsView: View {
         .onAppear {
             viewModel.refreshLaunchAtLogin()
             viewModel.refreshAccessibility()
+            viewModel.refreshScreenRecording()
         }
         .formStyle(.grouped)
         .frame(width: 440)
@@ -57,6 +67,19 @@ private extension SettingsView {
                 .foregroundStyle(.orange)
         } else {
             Text("Select text in any app and press ⌘C twice to translate it.")
+        }
+    }
+
+    @ViewBuilder
+    var hoverFooter: some View {
+        if viewModel.hoverNeedsScreenRecording {
+            Text("Allow Translator in Privacy & Security → Screen Recording, then reopen this window.")
+                .foregroundStyle(.orange)
+        } else if viewModel.hoverNeedsAccessibility {
+            Text("Allow Translator in Privacy & Security → Accessibility, then reopen this window.")
+                .foregroundStyle(.orange)
+        } else {
+            Text("Point at text in any app and hold ⌥ to translate its paragraph.")
         }
     }
 

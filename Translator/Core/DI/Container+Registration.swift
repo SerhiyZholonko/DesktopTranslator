@@ -19,6 +19,18 @@ extension Container {
         self { @MainActor in NSEventDoubleCopyMonitorService() }.singleton
     }
 
+    var screenTextReader: Factory<any ScreenTextReaderProtocol> {
+        self { ScreenCaptureTextReader() }.singleton
+    }
+
+    var optionHoldMonitorService: Factory<any OptionHoldMonitorServiceProtocol> {
+        self { @MainActor in NSEventOptionHoldMonitorService() }.singleton
+    }
+
+    var hoverPanelPresenter: Factory<any HoverPanelPresenterProtocol> {
+        self { @MainActor in NSPanelHoverPresenter() }.singleton
+    }
+
     var launchAtLoginService: Factory<any LaunchAtLoginServiceProtocol> {
         self { SMAppLaunchAtLoginService() }.singleton
     }

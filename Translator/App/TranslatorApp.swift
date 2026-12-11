@@ -8,12 +8,19 @@ struct TranslatorApp: App {
     @State private var history = HistoryViewModel()
     @State private var settings: SettingsViewModel
     @State private var doubleCopy: DoubleCopyCoordinator
+    @State private var hover: HoverTranslationCoordinator
 
     init() {
         let translator = TranslatorViewModel()
         let settings = SettingsViewModel()
         let doubleCopy = DoubleCopyCoordinator { translator.inputText = $0 }
         doubleCopy.observe(settings)
+        let hover = HoverTranslationCoordinator {
+            if translator.targetLanguage == nil { await translator.loadLanguages() }
+            return translator.targetLanguage
+        }
+        hover.observe(settings)
+        _hover = State(initialValue: hover)
         _translator = State(initialValue: translator)
         _settings = State(initialValue: settings)
         _doubleCopy = State(initialValue: doubleCopy)
