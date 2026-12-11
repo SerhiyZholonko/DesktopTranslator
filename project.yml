@@ -29,7 +29,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Translator
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
-        ENABLE_APP_SANDBOX: YES
+        ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "-"

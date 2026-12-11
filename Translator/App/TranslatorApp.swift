@@ -4,15 +4,28 @@ import SwiftUI
 struct TranslatorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var selection: SidebarSection? = .translate
-    @State private var translator = TranslatorViewModel()
+    @State private var translator: TranslatorViewModel
     @State private var history = HistoryViewModel()
-    @State private var settings = SettingsViewModel()
+    @State private var settings: SettingsViewModel
+    @State private var doubleCopy: DoubleCopyCoordinator
+
+    init() {
+        let translator = TranslatorViewModel()
+        let settings = SettingsViewModel()
+        let doubleCopy = DoubleCopyCoordinator { translator.inputText = $0 }
+        doubleCopy.observe(settings)
+        _translator = State(initialValue: translator)
+        _settings = State(initialValue: settings)
+        _doubleCopy = State(initialValue: doubleCopy)
+    }
 
     var body: some Scene {
         // A single window: menu commands act on one shared translator state.
         Window("Translator", id: "main") {
             ContentView(selection: $selection, translator: translator, history: history)
                 .windowMinimizeBehavior(settings.showInDock ? .enabled : .disabled)
+                .attachDoubleCopyWindow(to: doubleCopy)
+                .onChange(of: doubleCopy.requestCount) { selection = .translate }
         }
         .defaultSize(width: 900, height: 600)
         // Menu-bar-only mode: launch without a window, and no minimizing (there is no Dock to minimize into).
@@ -22,14 +35,15 @@ struct TranslatorApp: App {
         }
 
         MenuBarExtra(
-            "Translator",
-            systemImage: "character.bubble",
             isInserted: Binding(
                 get: { settings.showInMenuBar },
                 set: { settings.setShowInMenuBar($0) }
             )
         ) {
             MenuBarTranslatorView(viewModel: translator)
+        } label: {
+            Label("Translator", systemImage: "character.bubble")
+                .attachDoubleCopyWindow(to: doubleCopy)
         }
         .menuBarExtraStyle(.window)
 

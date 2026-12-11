@@ -43,6 +43,7 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 | `AppSettingsStoreProtocol` / `UserDefaultsAppSettingsStore` | Налаштування «показувати в рядку меню / Dock»; `load()` скидає невалідну комбінацію (обидва вимкнені) |
 | `DockVisibilityServiceProtocol` / `AppKitDockVisibilityService` | `@MainActor` singleton; `setVisible(_:)` перемикає `.regular/.accessory` |
 | `LaunchAtLoginServiceProtocol` / `SMAppLaunchAtLoginService` | `SMAppService.mainApp`; стан завжди читається з системи (не в UserDefaults) |
+| `DoubleCopyMonitorServiceProtocol` / `NSEventDoubleCopyMonitorService` | `@MainActor` singleton; глобальний монітор ⌘C двічі (`DoubleCopyDetector`), потрібен дозвіл Accessibility; sandbox вимкнено |
 | `SpeechServiceProtocol` / `AVSpeechService` | `@MainActor` singleton; озвучення перекладу, async `speak` (завершується при кінці/зупинці) |
 | `TranslationServiceProtocol` / `AppleTranslationService` | Переклад через `Translation`, автовизначення мови (`NaturalLanguage`), перевірка наявності мовних пакетів. Singleton у DI |
 
@@ -52,6 +53,7 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 |-----|------|---------|
 | `settings.showInMenuBar` | Bool (default true) | Показувати значок у рядку меню |
 | `settings.showInDock` | Bool (default true) | Показувати значок у Dock |
+| `settings.translateOnDoubleCopy` | Bool (default false) | Переклад подвійним ⌘C |
 | `translationHistory.v1` | Data (JSON `[TranslationRecord]`) | Історія та вибране |
 
 ## Hotkeys (`App/TranslatorCommands.swift`)

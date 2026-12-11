@@ -22,6 +22,15 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Translate on double ⌘C", isOn: Binding(
+                    get: { viewModel.translateOnDoubleCopy },
+                    set: { viewModel.setTranslateOnDoubleCopy($0) }
+                ))
+            } footer: {
+                doubleCopyFooter
+            }
+
+            Section {
                 Toggle("Launch at login", isOn: Binding(
                     get: { viewModel.launchAtLogin },
                     set: { viewModel.setLaunchAtLogin($0) }
@@ -30,7 +39,10 @@ struct SettingsView: View {
                 launchAtLoginFooter
             }
         }
-        .onAppear { viewModel.refreshLaunchAtLogin() }
+        .onAppear {
+            viewModel.refreshLaunchAtLogin()
+            viewModel.refreshAccessibility()
+        }
         .formStyle(.grouped)
         .frame(width: 440)
         .fixedSize(horizontal: false, vertical: true)
@@ -38,6 +50,16 @@ struct SettingsView: View {
 }
 
 private extension SettingsView {
+    @ViewBuilder
+    var doubleCopyFooter: some View {
+        if viewModel.doubleCopyNeedsPermission {
+            Text("Allow Translator in Privacy & Security → Accessibility, then reopen this window.")
+                .foregroundStyle(.orange)
+        } else {
+            Text("Select text in any app and press ⌘C twice to translate it.")
+        }
+    }
+
     @ViewBuilder
     var launchAtLoginFooter: some View {
         if let message = viewModel.launchAtLoginError {

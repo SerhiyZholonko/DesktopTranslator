@@ -87,6 +87,17 @@
         }
       }
     },
+    "Allow Translator in Privacy & Security → Accessibility, then reopen this window.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте Translator у Приватність і безпека → Універсальний доступ, потім відкрийте це вікно знову."
+          }
+        }
+      }
+    },
     "Allow Translator in System Settings → General → Login Items.": {
       "extractionState": "manual",
       "localizations": {
@@ -483,6 +494,17 @@
         }
       }
     },
+    "Select text in any app and press ⌘C twice to translate it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділіть текст у будь-якій програмі й двічі натисніть ⌘C, щоб його перекласти."
+          }
+        }
+      }
+    },
     "Settings…": {
       "extractionState": "manual",
       "localizations": {
@@ -622,6 +644,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переклад"
+          }
+        }
+      }
+    },
+    "Translate on double ⌘C": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переклад подвійним ⌘C"
           }
         }
       }

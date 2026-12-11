@@ -15,6 +15,10 @@ extension Container {
         self { @MainActor in AppKitDockVisibilityService() }.singleton
     }
 
+    var doubleCopyMonitorService: Factory<any DoubleCopyMonitorServiceProtocol> {
+        self { @MainActor in NSEventDoubleCopyMonitorService() }.singleton
+    }
+
     var launchAtLoginService: Factory<any LaunchAtLoginServiceProtocol> {
         self { SMAppLaunchAtLoginService() }.singleton
     }

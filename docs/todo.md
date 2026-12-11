@@ -164,3 +164,11 @@
 - [x] 9.1 `AppDelegate`: `applicationShouldTerminateAfterLastWindowClosed = false`, вимкнено автозавершення/раптове завершення; без Dock — `windowMinimizeBehavior(.disabled)` і `defaultLaunchBehavior(.suppressed)` (старт без вікна; діє з наступного запуску).
 - [x] 9.2 `LaunchAtLoginServiceProtocol` / `SMAppLaunchAtLoginService` (`SMAppService.mainApp`); стан читається з системи, не зберігається. Перемикач «Запускати при вході» в Параметрах, помилка/«потрібен дозвіл» у підписі. 81 тест.
 - Не перевірено в роботі: справжній автозапуск після входу, зникнення значка після закриття вікна (до/після).
+
+### Крок 10: переклад подвійним ⌘C (2026-12-11)
+- [x] 10.1 Sandbox вимкнено (`ENABLE_APP_SANDBOX: NO`, hardened runtime лишився) — глобальні клавіші. `DoubleCopyDetector` (чиста логіка, вікно 0,5 с, третє натискання = нова пара), `DoubleCopyMonitorServiceProtocol` / `NSEventDoubleCopyMonitorService` (`NSEvent.addGlobalMonitorForEvents`, лише ⌘C без повтору; потрібен дозвіл Accessibility), налаштування `translateOnDoubleCopy` (за замовч. вимкнено), перемикач у Параметрах із запитом дозволу. 94 тести.
+- [x] 10.2 Підключити: запуск монітора при старті (якщо ввімкнено й є дозвіл), після спрацювання ~0,1 с чекати буфер, підставити текст у `TranslatorViewModel.inputText`, показати головне вікно; стежити за зміною перемикача/дозволу; тест на логіку обробника.
+- Тести для ключа `settings.translateOnDoubleCopy` в `UserDefaultsAppSettingsStoreTests` ще не додані (покрито лише через SettingsViewModelTests).
+- Нотатки 10.2: `DoubleCopyCoordinator` (`@Observable`, створюється в `TranslatorApp.init`): стежить через `withObservationTracking` за `translateOnDoubleCopy` + `isAccessibilityTrusted`, запускає/зупиняє монітор; при `didBecomeActive` перечитує дозвіл; після спрацювання чекає 100 мс, бере текст із буфера (trim, порожнє/не-текст ігнорує), ставить у `translator.inputText`, відкриває головне вікно (`openWindow` передається через `attachDoubleCopyWindow` з вікна й з мітки MenuBarExtra), перемикає на «Переклад». 103 тести.
+- ⚠️ Ad-hoc підпис: після кожного перезбирання macOS може скинути дозвіл Універсального доступу — перемкнути його вимкнути/увімкнути в Системних параметрах (стабільний підпис вирішить; потрібен Apple Developer-сертифікат).
+- Не перевірено в роботі: реальне подвійне ⌘C в іншій програмі, показ вікна з режиму «тільки рядок меню».

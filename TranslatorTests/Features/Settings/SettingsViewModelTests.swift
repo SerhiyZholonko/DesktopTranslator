@@ -13,6 +13,7 @@ extension ContainerDependentTests {
         let store: UserDefaultsAppSettingsStore
         let dock: MockDockVisibilityService
         let loginItem: MockLaunchAtLoginService
+        let monitor: MockDoubleCopyMonitorService
 
         init() throws {
             Container.shared.reset()
@@ -26,8 +27,67 @@ extension ContainerDependentTests {
             let loginMock = MockLaunchAtLoginService()
             Container.shared.launchAtLoginService.register { loginMock }
             loginItem = loginMock
+            let monitorMock = MockDoubleCopyMonitorService()
+            Container.shared.doubleCopyMonitorService.register { monitorMock }
+            monitor = monitorMock
             self.store = store
             dock = dockMock
+        }
+
+        // MARK: - Double ⌘C
+
+        @Test("double ⌘C is off by default and asks for nothing")
+        func doubleCopyOffByDefault() {
+            let sut = SettingsViewModel()
+
+            #expect(sut.translateOnDoubleCopy == false)
+            #expect(sut.doubleCopyNeedsPermission == false)
+            #expect(monitor.permissionRequests == 0)
+        }
+
+        @Test("turning it on without permission asks for it and flags it")
+        func doubleCopyAsksForPermission() {
+            monitor.isTrusted = false
+            let sut = SettingsViewModel()
+
+            sut.setTranslateOnDoubleCopy(true)
+
+            #expect(sut.translateOnDoubleCopy)
+            #expect(monitor.permissionRequests == 1)
+            #expect(sut.doubleCopyNeedsPermission)
+        }
+
+        @Test("turning it on with permission does not ask again")
+        func doubleCopyWithPermission() {
+            monitor.isTrusted = true
+            let sut = SettingsViewModel()
+
+            sut.setTranslateOnDoubleCopy(true)
+
+            #expect(monitor.permissionRequests == 0)
+            #expect(sut.doubleCopyNeedsPermission == false)
+        }
+
+        @Test("the permission flag clears after the user grants it")
+        func doubleCopyPermissionRefresh() {
+            let sut = SettingsViewModel()
+            sut.setTranslateOnDoubleCopy(true)
+            monitor.isTrusted = true
+
+            sut.refreshAccessibility()
+
+            #expect(sut.doubleCopyNeedsPermission == false)
+        }
+
+        @Test("the choice is saved and survives other settings changes")
+        func doubleCopyPersists() {
+            let sut = SettingsViewModel()
+            sut.setTranslateOnDoubleCopy(true)
+
+            sut.setShowInDock(false)
+
+            #expect(store.load().translateOnDoubleCopy)
+            #expect(SettingsViewModel().translateOnDoubleCopy)
         }
 
         // MARK: - Launch at login

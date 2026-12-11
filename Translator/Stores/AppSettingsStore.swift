@@ -10,6 +10,7 @@ protocol AppSettingsStoreProtocol: Sendable {
 final class UserDefaultsAppSettingsStore: AppSettingsStoreProtocol, @unchecked Sendable {
     static let showInMenuBarKey = "settings.showInMenuBar"
     static let showInDockKey = "settings.showInDock"
+    static let translateOnDoubleCopyKey = "settings.translateOnDoubleCopy"
 
     private let defaults: UserDefaults
 
@@ -21,7 +22,8 @@ final class UserDefaultsAppSettingsStore: AppSettingsStoreProtocol, @unchecked S
     func load() -> AppSettings {
         let settings = AppSettings(
             showInMenuBar: defaults.object(forKey: Self.showInMenuBarKey) as? Bool ?? AppSettings.default.showInMenuBar,
-            showInDock: defaults.object(forKey: Self.showInDockKey) as? Bool ?? AppSettings.default.showInDock
+            showInDock: defaults.object(forKey: Self.showInDockKey) as? Bool ?? AppSettings.default.showInDock,
+            translateOnDoubleCopy: defaults.bool(forKey: Self.translateOnDoubleCopyKey)
         )
         return settings.isValid ? settings : .default
     }
@@ -29,5 +31,6 @@ final class UserDefaultsAppSettingsStore: AppSettingsStoreProtocol, @unchecked S
     func save(_ settings: AppSettings) {
         defaults.set(settings.showInMenuBar, forKey: Self.showInMenuBarKey)
         defaults.set(settings.showInDock, forKey: Self.showInDockKey)
+        defaults.set(settings.translateOnDoubleCopy, forKey: Self.translateOnDoubleCopyKey)
     }
 }
