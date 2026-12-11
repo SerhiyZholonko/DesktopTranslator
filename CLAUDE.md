@@ -58,6 +58,8 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 | `settings.showInDock` | Bool (default true) | Показувати значок у Dock |
 | `settings.translateOnDoubleCopy` | Bool (default false) | Переклад подвійним ⌘C |
 | `settings.translateOnHover` | Bool (default false) | Утримання ⌥ — абзац під курсором, подвійне натискання ⌥ — слово |
+| `translator.sourceLanguage` | String (`auto` або код мови; немає = перший запуск → англійська) | Остання мова-джерело |
+| `translator.targetLanguage` | String | Остання цільова мова |
 | `translationHistory.v1` | Data (JSON `[TranslationRecord]`) | Історія та вибране |
 
 ## Hotkeys (`App/TranslatorCommands.swift`)

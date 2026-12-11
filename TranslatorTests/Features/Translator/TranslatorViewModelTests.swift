@@ -17,6 +17,7 @@ extension ContainerDependentTests {
         let mockService: MockTranslationService
         let historyStore: MockTranslationHistoryStore
         let speech: MockSpeechService
+        let preferences: MockLanguagePreferencesStore
         let sut: TranslatorViewModel
 
         init() {
@@ -27,10 +28,105 @@ extension ContainerDependentTests {
             Container.shared.translationService.register { mock }
             Container.shared.translationHistoryStore.register { store }
             Container.shared.speechService.register { speechMock }
+            let preferencesMock = MockLanguagePreferencesStore()
+            Container.shared.languagePreferencesStore.register { preferencesMock }
+            preferences = preferencesMock
             mockService = mock
             historyStore = store
             speech = speechMock
             sut = TranslatorViewModel()
+        }
+
+        // MARK: - Remembered languages
+
+        @Test("on the first launch the source is English and the target the system language")
+        func firstLaunchDefaults() async {
+            preferences.stored = LanguagePreferences(source: .unset, targetID: nil)
+
+            await sut.loadLanguages()
+
+            #expect(sut.sourceLanguage?.id == "en")
+            #expect(sut.targetLanguage != nil)
+            #expect(sut.targetLanguage?.id != "en" || sut.sourceLanguage == nil)
+        }
+
+        @Test("restores the saved source and target")
+        func restoresSavedChoice() async {
+            preferences.stored = LanguagePreferences(source: .language("de"), targetID: "uk")
+
+            await sut.loadLanguages()
+
+            #expect(sut.sourceLanguage?.id == "de")
+            #expect(sut.targetLanguage?.id == "uk")
+        }
+
+        @Test("a saved 'detect language' choice stays automatic")
+        func restoresAutomatic() async {
+            preferences.stored = LanguagePreferences(source: .automatic, targetID: "uk")
+
+            await sut.loadLanguages()
+
+            #expect(sut.sourceLanguage == nil)
+        }
+
+        @Test("a saved language that is no longer available falls back")
+        func savedLanguageMissing() async {
+            preferences.stored = LanguagePreferences(source: .language("xx"), targetID: "yy")
+
+            await sut.loadLanguages()
+
+            #expect(sut.sourceLanguage == nil)
+            #expect(sut.targetLanguage != nil)
+        }
+
+        @Test("source equal to the target is reset to automatic")
+        func sameSourceAndTarget() async {
+            preferences.stored = LanguagePreferences(source: .language("uk"), targetID: "uk")
+
+            await sut.loadLanguages()
+
+            #expect(sut.sourceLanguage == nil)
+            #expect(sut.targetLanguage?.id == "uk")
+        }
+
+        @Test("restoring does not write the choice back")
+        func restoringDoesNotSave() async {
+            preferences.stored = LanguagePreferences(source: .language("de"), targetID: "uk")
+
+            await sut.loadLanguages()
+
+            #expect(preferences.saveCount == 0)
+        }
+
+        @Test("choosing languages saves them")
+        func choiceIsSaved() async {
+            await sut.loadLanguages()
+
+            sut.sourceLanguage = .fixture("de")
+            sut.targetLanguage = .fixture("uk")
+
+            #expect(preferences.stored == LanguagePreferences(source: .language("de"), targetID: "uk"))
+        }
+
+        @Test("choosing 'detect language' is saved as automatic")
+        func automaticIsSaved() async {
+            await sut.loadLanguages()
+            sut.sourceLanguage = .fixture("de")
+
+            sut.sourceLanguage = nil
+
+            #expect(preferences.stored.source == .automatic)
+        }
+
+        @Test("swapping languages saves the swapped pair")
+        func swapIsSaved() async {
+            await sut.loadLanguages()
+            sut.sourceLanguage = .fixture("en")
+            sut.targetLanguage = .fixture("uk")
+
+            sut.swapLanguages()
+
+            #expect(preferences.stored == LanguagePreferences(source: .language("uk"), targetID: "en"))
         }
 
         // MARK: - Languages

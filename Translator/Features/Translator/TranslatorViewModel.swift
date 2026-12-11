@@ -6,8 +6,12 @@ import Foundation
 final class TranslatorViewModel {
     // MARK: - Public State
     var inputText = ""
-    var sourceLanguage: TranslationLanguage?
-    var targetLanguage: TranslationLanguage?
+    var sourceLanguage: TranslationLanguage? {
+        didSet { saveLanguagePreferences() }
+    }
+    var targetLanguage: TranslationLanguage? {
+        didSet { saveLanguagePreferences() }
+    }
     var errorMessage: String?
     private(set) var result: TranslationResult?
     private(set) var languages: [TranslationLanguage] = []
@@ -24,18 +28,50 @@ final class TranslatorViewModel {
     @ObservationIgnored @Injected(\.translationService) private var service
     @ObservationIgnored @Injected(\.translationHistoryService) private var history
     @ObservationIgnored @Injected(\.speechService) private var speech
+    @ObservationIgnored @Injected(\.languagePreferencesStore) private var preferences
 
     // MARK: - Private
     @ObservationIgnored private var requestID = 0
+    @ObservationIgnored private var isRestoringLanguages = false
 
     // MARK: - Actions
     func loadLanguages() async {
         guard languages.isEmpty else { return }
         languages = await service.supportedLanguages()
+        restoreLanguages()
+    }
+
+    /// Restores the saved choice; on the first launch the source is English (detecting a single word is
+    /// unreliable) and the target is the system language. Restoring does not write back.
+    private func restoreLanguages() {
+        isRestoringLanguages = true
+        defer { isRestoringLanguages = false }
+        let saved = preferences.load()
+
         if targetLanguage == nil {
             let systemID = Locale.current.language.minimalIdentifier
-            targetLanguage = languages.first { $0.id == systemID } ?? languages.first
+            targetLanguage = saved.targetID.flatMap { id in languages.first { $0.id == id } }
+                ?? languages.first { $0.id == systemID }
+                ?? languages.first
         }
+        if sourceLanguage == nil {
+            switch saved.source {
+            case .automatic: break
+            case .language(let id): sourceLanguage = languages.first { $0.id == id }
+            case .unset: sourceLanguage = languages.first { $0.id == "en" }
+            }
+        }
+        if sourceLanguage?.id == targetLanguage?.id {
+            sourceLanguage = nil
+        }
+    }
+
+    private func saveLanguagePreferences() {
+        guard !isRestoringLanguages else { return }
+        preferences.save(LanguagePreferences(
+            source: sourceLanguage.map { .language($0.id) } ?? .automatic,
+            targetID: targetLanguage?.id
+        ))
     }
 
     func translate() async {

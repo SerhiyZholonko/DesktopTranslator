@@ -35,6 +35,10 @@ extension Container {
         self { SMAppLaunchAtLoginService() }.singleton
     }
 
+    var languagePreferencesStore: Factory<any LanguagePreferencesStoreProtocol> {
+        self { UserDefaultsLanguagePreferencesStore() }.singleton
+    }
+
     var appSettingsStore: Factory<any AppSettingsStoreProtocol> {
         self { UserDefaultsAppSettingsStore() }.singleton
     }
