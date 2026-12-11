@@ -8,7 +8,10 @@ struct TranslatorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            languageBar
+            LanguageBar(viewModel: viewModel)
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(.bar)
             Divider()
             HStack(spacing: 0) {
                 InputPane(text: $viewModel.inputText, onClear: viewModel.clear)
@@ -30,10 +33,7 @@ struct TranslatorView: View {
         .frame(minWidth: 560, minHeight: 420)
         .task { await viewModel.loadLanguages() }
         .onAppear { viewModel.refreshCurrentRecord() }
-        .task(id: trigger) {
-            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
-            await viewModel.translate()
-        }
+        .autoTranslate(viewModel)
         .translationTask(downloadConfiguration) { @Sendable session in
             let outcome: DownloadOutcome
             do {
@@ -46,55 +46,6 @@ struct TranslatorView: View {
             }
             await finishDownload(outcome)
         }
-    }
-
-    // MARK: - Language bar
-    private var languageBar: some View {
-        HStack(spacing: 12) {
-            LanguagePicker(
-                title: "From",
-                languages: viewModel.languages,
-                autoLabel: sourceAutoLabel,
-                selection: $viewModel.sourceLanguage
-            )
-            Button {
-                viewModel.swapLanguages()
-            } label: {
-                Image(systemName: "arrow.left.arrow.right")
-            }
-            .help("Swap languages (⇧⌘S)")
-            .disabled(viewModel.sourceLanguage == nil && viewModel.detectedLanguage == nil)
-            LanguagePicker(
-                title: "To",
-                languages: viewModel.languages,
-                selection: $viewModel.targetLanguage
-            )
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
-    }
-
-    private var sourceAutoLabel: LocalizedStringKey {
-        if let detected = viewModel.detectedLanguage {
-            return "Detected: \(detected.displayName)"
-        }
-        return "Detect language"
-    }
-
-    // MARK: - Auto-translate trigger
-    private struct Trigger: Hashable {
-        let text: String
-        let sourceID: String?
-        let targetID: String?
-    }
-
-    private var trigger: Trigger {
-        Trigger(
-            text: viewModel.inputText,
-            sourceID: viewModel.sourceLanguage?.id,
-            targetID: viewModel.targetLanguage?.id
-        )
     }
 
     // MARK: - Language download

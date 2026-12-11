@@ -11,6 +11,14 @@ extension Container {
         self { @MainActor in AVSpeechService() }.singleton
     }
 
+    var dockVisibilityService: Factory<any DockVisibilityServiceProtocol> {
+        self { @MainActor in AppKitDockVisibilityService() }.singleton
+    }
+
+    var appSettingsStore: Factory<any AppSettingsStoreProtocol> {
+        self { UserDefaultsAppSettingsStore() }.singleton
+    }
+
     var translationHistoryStore: Factory<any TranslationHistoryStoreProtocol> {
         self { UserDefaultsTranslationHistoryStore() }.singleton
     }

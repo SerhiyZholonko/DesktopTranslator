@@ -1,0 +1,156 @@
+import Factory
+import Foundation
+import Testing
+@testable import Translator
+
+extension ContainerDependentTests {
+    @MainActor
+    @Suite("Settings ViewModel", .serialized)
+    struct SettingsViewModelTests {
+
+        // MARK: - Setup
+        let defaults: UserDefaults
+        let store: UserDefaultsAppSettingsStore
+        let dock: MockDockVisibilityService
+
+        init() throws {
+            Container.shared.reset()
+            let suite = "TranslatorTests.\(UUID().uuidString)"
+            defaults = try #require(UserDefaults(suiteName: suite))
+            defaults.removePersistentDomain(forName: suite)
+            let store = UserDefaultsAppSettingsStore(defaults: defaults)
+            let dockMock = MockDockVisibilityService()
+            Container.shared.appSettingsStore.register { store }
+            Container.shared.dockVisibilityService.register { dockMock }
+            self.store = store
+            dock = dockMock
+        }
+
+        // MARK: - Dock
+
+        @Test("applies the saved Dock state at launch")
+        func appliesDockOnInit() {
+            store.save(AppSettings(showInMenuBar: true, showInDock: false))
+
+            _ = SettingsViewModel()
+
+            #expect(dock.calls == [false])
+        }
+
+        @Test("turning the Dock icon off or on updates the Dock")
+        func dockChangesAreApplied() {
+            let sut = SettingsViewModel()
+
+            sut.setShowInDock(false)
+            sut.setShowInDock(true)
+
+            #expect(dock.calls == [true, false, true])
+        }
+
+        @Test("changing only the menu bar entry does not touch the Dock")
+        func menuBarChangeDoesNotTouchDock() {
+            let sut = SettingsViewModel()
+
+            sut.setShowInMenuBar(false)
+
+            #expect(dock.calls == [true])
+        }
+
+        @Test("a rejected change does not touch the Dock")
+        func rejectedChangeDoesNotTouchDock() {
+            let sut = SettingsViewModel()
+            sut.setShowInMenuBar(false)
+
+            sut.setShowInDock(false)
+
+            #expect(sut.showInDock)
+            #expect(dock.calls == [true])
+        }
+
+        // MARK: - Tests
+
+        @Test("shows both entries by default")
+        func defaultsToBoth() {
+            let sut = SettingsViewModel()
+
+            #expect(sut.showInMenuBar)
+            #expect(sut.showInDock)
+        }
+
+        @Test("loads saved settings")
+        func loadsSavedSettings() {
+            store.save(AppSettings(showInMenuBar: true, showInDock: false))
+
+            let sut = SettingsViewModel()
+
+            #expect(sut.showInMenuBar)
+            #expect(sut.showInDock == false)
+        }
+
+        @Test("turning the Dock icon off persists")
+        func disablingDockPersists() {
+            let sut = SettingsViewModel()
+
+            sut.setShowInDock(false)
+
+            #expect(sut.showInDock == false)
+            #expect(store.load() == AppSettings(showInMenuBar: true, showInDock: false))
+        }
+
+        @Test("turning the menu bar entry off persists")
+        func disablingMenuBarPersists() {
+            let sut = SettingsViewModel()
+
+            sut.setShowInMenuBar(false)
+
+            #expect(sut.showInMenuBar == false)
+            #expect(store.load() == AppSettings(showInMenuBar: false, showInDock: true))
+        }
+
+        @Test("the last visible entry cannot be turned off")
+        func lastEntryCannotBeDisabled() {
+            let sut = SettingsViewModel()
+            sut.setShowInDock(false)
+
+            sut.setShowInMenuBar(false)
+
+            #expect(sut.showInMenuBar)
+            #expect(sut.showInDock == false)
+            #expect(store.load() == AppSettings(showInMenuBar: true, showInDock: false))
+        }
+
+        @Test("both toggles are enabled when both entries are shown")
+        func togglesEnabledWhenBothShown() {
+            let sut = SettingsViewModel()
+
+            #expect(sut.isMenuBarToggleEnabled)
+            #expect(sut.isDockToggleEnabled)
+        }
+
+        @Test("only the last visible entry's toggle is locked")
+        func lastEntryToggleIsLocked() {
+            let sut = SettingsViewModel()
+
+            sut.setShowInMenuBar(false)
+            #expect(sut.isMenuBarToggleEnabled, "the hidden entry must stay switchable back on")
+            #expect(sut.isDockToggleEnabled == false)
+
+            sut.setShowInMenuBar(true)
+            sut.setShowInDock(false)
+            #expect(sut.isDockToggleEnabled)
+            #expect(sut.isMenuBarToggleEnabled == false)
+        }
+
+        @Test("an entry can be turned back on")
+        func canReEnable() {
+            let sut = SettingsViewModel()
+            sut.setShowInDock(false)
+
+            sut.setShowInDock(true)
+
+            #expect(sut.showInDock)
+            #expect(sut.isMenuBarToggleEnabled)
+            #expect(sut.isDockToggleEnabled)
+        }
+    }
+}

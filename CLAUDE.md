@@ -28,6 +28,8 @@ xcodebuild test -project Translator.xcodeproj -scheme Translator -destination 'p
 | Screen | View | ViewModel |
 |--------|------|-----------|
 | Переклад | `Features/Translator/TranslatorView.swift` | `Features/Translator/TranslatorViewModel.swift` |
+| Рядок меню (попап) | `Features/MenuBar/MenuBarTranslatorView.swift` | спільний `TranslatorViewModel` |
+| Параметри | `Features/Settings/SettingsView.swift` | `SettingsViewModel.swift` |
 | Історія / Вибране | `Features/History/HistoryView.swift` | `Features/History/HistoryViewModel.swift` |
 
 ## Services & Stores
@@ -38,6 +40,8 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 |------|-----------|
 | `TranslationHistoryStoreProtocol` / `UserDefaultsTranslationHistoryStore` | Зберігає `[TranslationRecord]` як JSON у UserDefaults |
 | `TranslationHistoryServiceProtocol` / `TranslationHistoryService` | `@MainActor`; запис результату (через `TranslationHistoryMerger`), вибране, видалення, очищення (вибране лишається) |
+| `AppSettingsStoreProtocol` / `UserDefaultsAppSettingsStore` | Налаштування «показувати в рядку меню / Dock»; `load()` скидає невалідну комбінацію (обидва вимкнені) |
+| `DockVisibilityServiceProtocol` / `AppKitDockVisibilityService` | `@MainActor` singleton; `setVisible(_:)` перемикає `.regular/.accessory` |
 | `SpeechServiceProtocol` / `AVSpeechService` | `@MainActor` singleton; озвучення перекладу, async `speak` (завершується при кінці/зупинці) |
 | `TranslationServiceProtocol` / `AppleTranslationService` | Переклад через `Translation`, автовизначення мови (`NaturalLanguage`), перевірка наявності мовних пакетів. Singleton у DI |
 
@@ -45,6 +49,8 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 
 | Key | Type | Purpose |
 |-----|------|---------|
+| `settings.showInMenuBar` | Bool (default true) | Показувати значок у рядку меню |
+| `settings.showInDock` | Bool (default true) | Показувати значок у Dock |
 | `translationHistory.v1` | Data (JSON `[TranslationRecord]`) | Історія та вибране |
 
 ## Hotkeys (`App/TranslatorCommands.swift`)
@@ -56,6 +62,14 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 
 en (базова) + uk у `Translator/Resources/Localizable.xcstrings` (ключ = англійський рядок). SwiftUI-літерали локалізуються автоматично; рядки типу `String` — через `String(localized:)`; тернарні заголовки — `LocalizedStringKey("…")`. Нові рядки додавати в каталог із перекладом uk. Перевірка: `open -n Translator.app --args -AppleLanguages "(uk)"`.
 
+## Install / app icon
+
+```bash
+xcodebuild -project Translator.xcodeproj -scheme Translator -configuration Release -destination 'platform=macOS' -derivedDataPath build build
+rm -rf /Applications/Translator.app && cp -R build/Build/Products/Release/Translator.app /Applications/
+scripts/set-app-icon.sh path/to/icon-1024.png   # fill AppIcon from one square PNG (>=1024)
+```
+
 ## Planned
 
-- Іконка, менюбар-віджет, режим розмови
+- Власна монохромна іконка для рядка меню, режим розмови, глобальна гаряча клавіша
