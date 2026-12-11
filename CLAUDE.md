@@ -42,6 +42,7 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 | `TranslationHistoryServiceProtocol` / `TranslationHistoryService` | `@MainActor`; запис результату (через `TranslationHistoryMerger`), вибране, видалення, очищення (вибране лишається) |
 | `AppSettingsStoreProtocol` / `UserDefaultsAppSettingsStore` | Налаштування «показувати в рядку меню / Dock»; `load()` скидає невалідну комбінацію (обидва вимкнені) |
 | `DockVisibilityServiceProtocol` / `AppKitDockVisibilityService` | `@MainActor` singleton; `setVisible(_:)` перемикає `.regular/.accessory` |
+| `LaunchAtLoginServiceProtocol` / `SMAppLaunchAtLoginService` | `SMAppService.mainApp`; стан завжди читається з системи (не в UserDefaults) |
 | `SpeechServiceProtocol` / `AVSpeechService` | `@MainActor` singleton; озвучення перекладу, async `speak` (завершується при кінці/зупинці) |
 | `TranslationServiceProtocol` / `AppleTranslationService` | Переклад через `Translation`, автовизначення мови (`NaturalLanguage`), перевірка наявності мовних пакетів. Singleton у DI |
 
@@ -56,7 +57,7 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 ## Hotkeys (`App/TranslatorCommands.swift`)
 
 ⇧⌘S обмін мов · ⇧⌘C копіювати · ⇧⌘R озвучити · ⌘D вибране · ⇧⌘⌫ очистити · ⌘1/2/3 розділи.
-Застосунок має одне вікно (`Window`), стан VM-ів живе в `TranslatorApp`.
+Закриття вікна не завершує застосунок (`AppDelegate`); вихід — ⌘Q або «Вийти» в попапі. Застосунок має одне вікно (`Window`), стан VM-ів живе в `TranslatorApp`.
 
 ## Localization
 
@@ -68,6 +69,7 @@ en (базова) + uk у `Translator/Resources/Localizable.xcstrings` (ключ
 xcodebuild -project Translator.xcodeproj -scheme Translator -configuration Release -destination 'platform=macOS' -derivedDataPath build build
 rm -rf /Applications/Translator.app && cp -R build/Build/Products/Release/Translator.app /Applications/
 scripts/set-app-icon.sh path/to/icon-1024.png   # fill AppIcon from one square PNG (>=1024)
+swift scripts/generate-placeholder-icon.swift out.png   # temporary icon; the current AppIcon is this placeholder
 ```
 
 ## Planned

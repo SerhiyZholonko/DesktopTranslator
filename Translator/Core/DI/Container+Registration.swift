@@ -15,6 +15,10 @@ extension Container {
         self { @MainActor in AppKitDockVisibilityService() }.singleton
     }
 
+    var launchAtLoginService: Factory<any LaunchAtLoginServiceProtocol> {
+        self { SMAppLaunchAtLoginService() }.singleton
+    }
+
     var appSettingsStore: Factory<any AppSettingsStoreProtocol> {
         self { UserDefaultsAppSettingsStore() }.singleton
     }

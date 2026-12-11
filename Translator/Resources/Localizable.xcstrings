@@ -87,6 +87,17 @@
         }
       }
     },
+    "Allow Translator in System Settings → General → Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте Translator у Системних параметрах → Загальні → Елементи входу."
+          }
+        }
+      }
+    },
     "At least one must stay on so you can always open the app.": {
       "extractionState": "manual",
       "localizations": {
@@ -314,6 +325,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Мовний пакет не завантажено: %@."
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запускати при вході"
           }
         }
       }

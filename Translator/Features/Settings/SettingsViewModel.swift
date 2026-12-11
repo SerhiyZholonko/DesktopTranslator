@@ -13,9 +13,15 @@ final class SettingsViewModel {
     /// Locked only when the Dock icon is the last visible one.
     var isDockToggleEnabled: Bool { !showInDock || showInMenuBar }
 
+    private(set) var launchAtLogin = false
+    /// Registered, but the user still has to allow it in System Settings → Login Items.
+    private(set) var launchAtLoginNeedsApproval = false
+    private(set) var launchAtLoginError: String?
+
     // MARK: - Dependencies
     @ObservationIgnored @Injected(\.appSettingsStore) private var store
     @ObservationIgnored @Injected(\.dockVisibilityService) private var dock
+    @ObservationIgnored @Injected(\.launchAtLoginService) private var loginItem
 
     /// Loads the saved settings and applies the Dock state, so it matches from the first moment of the launch.
     init() {
@@ -23,6 +29,7 @@ final class SettingsViewModel {
         showInMenuBar = settings.showInMenuBar
         showInDock = settings.showInDock
         dock.setVisible(settings.showInDock)
+        refreshLaunchAtLogin()
     }
 
     // MARK: - Actions
@@ -32,6 +39,22 @@ final class SettingsViewModel {
 
     func setShowInDock(_ value: Bool) {
         apply(AppSettings(showInMenuBar: showInMenuBar, showInDock: value))
+    }
+
+    func setLaunchAtLogin(_ value: Bool) {
+        launchAtLoginError = nil
+        do {
+            try loginItem.setEnabled(value)
+        } catch {
+            launchAtLoginError = error.localizedDescription
+        }
+        refreshLaunchAtLogin()
+    }
+
+    /// Re-reads the system state (it can change in System Settings while the app runs).
+    func refreshLaunchAtLogin() {
+        launchAtLogin = loginItem.isEnabled
+        launchAtLoginNeedsApproval = loginItem.requiresApproval
     }
 
     // MARK: - Private

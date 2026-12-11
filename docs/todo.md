@@ -155,3 +155,12 @@
 - `scripts/set-app-icon.sh <icon.png> [appiconset]` — з одного квадратного PNG ≥1024×1024 генерує всі розміри через `sips` і записує `Contents.json`. Перевірено на тимчасовій копії (10 слотів, відхиляє неквадратні й малі), `actool` компілює заповнений набір в `AppIcon.icns`.
 - Іконку в рядку меню (зараз SF Symbol `character.bubble`) замінити окремо: монохромний шаблонний ассет + `MenuBarExtra(…, image:)`.
 - Release зібрано (`build/`, у .gitignore), встановлено в `/Applications` (старий бандл видалено й замінено), підпис ad-hoc дійсний. 74 тести.
+
+### Тимчасова іконка (2026-12-11)
+- Порожній слот `AppIcon` давав білу іконку в Dock. `scripts/generate-placeholder-icon.swift` малює тимчасову (градієнтний квадрат + значок `character.bubble`), `scripts/set-app-icon.sh` заповнює нею слот. Release перезібрано й перевстановлено; у бандлі є `AppIcon.icns`/`Assets.car`.
+- Власну іконку користувача підставити тим самим `set-app-icon.sh` — вона замінить тимчасову.
+
+### Крок 9: закріплення в рядку меню (2026-12-11)
+- [x] 9.1 `AppDelegate`: `applicationShouldTerminateAfterLastWindowClosed = false`, вимкнено автозавершення/раптове завершення; без Dock — `windowMinimizeBehavior(.disabled)` і `defaultLaunchBehavior(.suppressed)` (старт без вікна; діє з наступного запуску).
+- [x] 9.2 `LaunchAtLoginServiceProtocol` / `SMAppLaunchAtLoginService` (`SMAppService.mainApp`); стан читається з системи, не зберігається. Перемикач «Запускати при вході» в Параметрах, помилка/«потрібен дозвіл» у підписі. 81 тест.
+- Не перевірено в роботі: справжній автозапуск після входу, зникнення значка після закриття вікна (до/після).

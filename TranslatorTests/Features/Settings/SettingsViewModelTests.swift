@@ -12,6 +12,7 @@ extension ContainerDependentTests {
         let defaults: UserDefaults
         let store: UserDefaultsAppSettingsStore
         let dock: MockDockVisibilityService
+        let loginItem: MockLaunchAtLoginService
 
         init() throws {
             Container.shared.reset()
@@ -22,8 +23,84 @@ extension ContainerDependentTests {
             let dockMock = MockDockVisibilityService()
             Container.shared.appSettingsStore.register { store }
             Container.shared.dockVisibilityService.register { dockMock }
+            let loginMock = MockLaunchAtLoginService()
+            Container.shared.launchAtLoginService.register { loginMock }
+            loginItem = loginMock
             self.store = store
             dock = dockMock
+        }
+
+        // MARK: - Launch at login
+
+        @Test("launch at login is off by default")
+        func launchAtLoginOffByDefault() {
+            let sut = SettingsViewModel()
+
+            #expect(sut.launchAtLogin == false)
+            #expect(sut.launchAtLoginError == nil)
+        }
+
+        @Test("reflects the system state at launch")
+        func launchAtLoginReadsSystemState() {
+            loginItem.isEnabled = true
+
+            let sut = SettingsViewModel()
+
+            #expect(sut.launchAtLogin)
+        }
+
+        @Test("turning launch at login on and off updates the system")
+        func launchAtLoginToggles() {
+            let sut = SettingsViewModel()
+
+            sut.setLaunchAtLogin(true)
+            #expect(sut.launchAtLogin)
+            sut.setLaunchAtLogin(false)
+
+            #expect(sut.launchAtLogin == false)
+            #expect(loginItem.calls == [true, false])
+        }
+
+        @Test("a registration failure shows the error and keeps the real state")
+        func launchAtLoginFailure() {
+            let sut = SettingsViewModel()
+            loginItem.shouldThrow = true
+
+            sut.setLaunchAtLogin(true)
+
+            #expect(sut.launchAtLogin == false)
+            #expect(sut.launchAtLoginError == "Login item failure")
+        }
+
+        @Test("a later success clears the previous error")
+        func launchAtLoginErrorClears() {
+            let sut = SettingsViewModel()
+            loginItem.shouldThrow = true
+            sut.setLaunchAtLogin(true)
+            loginItem.shouldThrow = false
+
+            sut.setLaunchAtLogin(true)
+
+            #expect(sut.launchAtLoginError == nil)
+            #expect(sut.launchAtLogin)
+        }
+
+        @Test("shows when the system still needs the user's approval")
+        func launchAtLoginNeedsApproval() {
+            loginItem.requiresApproval = true
+            let sut = SettingsViewModel()
+
+            #expect(sut.launchAtLoginNeedsApproval)
+        }
+
+        @Test("refresh picks up a change made in System Settings")
+        func launchAtLoginRefresh() {
+            let sut = SettingsViewModel()
+            loginItem.isEnabled = true
+
+            sut.refreshLaunchAtLogin()
+
+            #expect(sut.launchAtLogin)
         }
 
         // MARK: - Dock
