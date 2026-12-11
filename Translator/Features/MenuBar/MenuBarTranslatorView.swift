@@ -14,6 +14,7 @@ struct MenuBarTranslatorView: View {
                 .padding(6)
                 .frame(height: 84)
                 .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(alignment: .topTrailing) { clearButton }
             resultSection
             Divider()
             footer
@@ -25,14 +26,29 @@ struct MenuBarTranslatorView: View {
         .autoTranslate(viewModel)
     }
 
+    // MARK: - Clear
+    @ViewBuilder
+    private var clearButton: some View {
+        if !viewModel.inputText.isEmpty {
+            Button(action: viewModel.clear) {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help("Clear")
+            .padding(6)
+        }
+    }
+
     // MARK: - Result
     @ViewBuilder
     private var resultSection: some View {
         if let result = viewModel.result {
-            ScrollView {
-                Text(result.translatedText)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            // A bare ScrollView collapses to zero height in the popover, so short text is shown as is
+            // and only text taller than the limit scrolls.
+            ViewThatFits(in: .vertical) {
+                resultText(result)
+                ScrollView { resultText(result) }
             }
             .frame(maxHeight: 160)
             resultActions(for: result)
@@ -45,6 +61,15 @@ struct MenuBarTranslatorView: View {
                 Button("Open Translator to download languages", action: openApp)
             }
         }
+    }
+
+    private func resultText(_ result: TranslationResult) -> some View {
+        Text(result.translatedText)
+            .font(.body)
+            .foregroundStyle(.primary)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func resultActions(for result: TranslationResult) -> some View {
