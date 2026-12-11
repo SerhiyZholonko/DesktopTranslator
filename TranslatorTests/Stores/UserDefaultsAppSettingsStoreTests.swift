@@ -51,4 +51,62 @@ struct UserDefaultsAppSettingsStoreTests {
 
         #expect(settings == AppSettings(showInMenuBar: false, showInDock: true))
     }
+
+    // MARK: - Translate on double ⌘C
+
+    @Test("double ⌘C is off by default")
+    func doubleCopyOffByDefault() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(UserDefaultsAppSettingsStore(defaults: defaults).load().translateOnDoubleCopy == false)
+    }
+
+    @Test("double ⌘C round-trips on and off", arguments: [true, false])
+    func doubleCopyRoundTrips(_ isOn: Bool) throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UserDefaultsAppSettingsStore(defaults: defaults)
+
+        store.save(AppSettings(showInMenuBar: true, showInDock: true, translateOnDoubleCopy: isOn))
+
+        #expect(store.load().translateOnDoubleCopy == isOn)
+        #expect(defaults.object(forKey: UserDefaultsAppSettingsStore.translateOnDoubleCopyKey) as? Bool == isOn)
+    }
+
+    @Test("saving other settings does not change the double ⌘C choice")
+    func doubleCopyIndependentOfEntries() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UserDefaultsAppSettingsStore(defaults: defaults)
+        store.save(AppSettings(showInMenuBar: true, showInDock: true, translateOnDoubleCopy: true))
+
+        var settings = store.load()
+        settings.showInDock = false
+        store.save(settings)
+
+        #expect(store.load() == AppSettings(showInMenuBar: true, showInDock: false, translateOnDoubleCopy: true))
+    }
+
+    @Test("resetting an invalid entry combination keeps the double ⌘C choice")
+    func invalidCombinationKeepsDoubleCopy() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: UserDefaultsAppSettingsStore.showInMenuBarKey)
+        defaults.set(false, forKey: UserDefaultsAppSettingsStore.showInDockKey)
+        defaults.set(true, forKey: UserDefaultsAppSettingsStore.translateOnDoubleCopyKey)
+
+        let settings = UserDefaultsAppSettingsStore(defaults: defaults).load()
+
+        #expect(settings == AppSettings(showInMenuBar: true, showInDock: true, translateOnDoubleCopy: true))
+    }
+
+    @Test("a non-boolean stored value is treated as off")
+    func nonBooleanValueIsOff() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("yes", forKey: UserDefaultsAppSettingsStore.translateOnDoubleCopyKey)
+
+        #expect(UserDefaultsAppSettingsStore(defaults: defaults).load().translateOnDoubleCopy == false)
+    }
 }

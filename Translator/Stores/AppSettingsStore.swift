@@ -18,14 +18,23 @@ final class UserDefaultsAppSettingsStore: AppSettingsStoreProtocol, @unchecked S
         self.defaults = defaults
     }
 
-    /// Missing values fall back to the defaults; an invalid stored combination (both off) is reset.
+    /// Missing values fall back to the defaults; an invalid stored combination (both entries off) is reset.
     func load() -> AppSettings {
         let settings = AppSettings(
             showInMenuBar: defaults.object(forKey: Self.showInMenuBarKey) as? Bool ?? AppSettings.default.showInMenuBar,
             showInDock: defaults.object(forKey: Self.showInDockKey) as? Bool ?? AppSettings.default.showInDock,
-            translateOnDoubleCopy: defaults.bool(forKey: Self.translateOnDoubleCopyKey)
+            translateOnDoubleCopy: defaults.object(forKey: Self.translateOnDoubleCopyKey) as? Bool
+                ?? AppSettings.default.translateOnDoubleCopy
         )
-        return settings.isValid ? settings : .default
+        guard settings.isValid else {
+            // Only the unreachable entry combination is reset; the other choices are kept.
+            return AppSettings(
+                showInMenuBar: AppSettings.default.showInMenuBar,
+                showInDock: AppSettings.default.showInDock,
+                translateOnDoubleCopy: settings.translateOnDoubleCopy
+            )
+        }
+        return settings
     }
 
     func save(_ settings: AppSettings) {
