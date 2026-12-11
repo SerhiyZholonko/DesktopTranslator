@@ -96,4 +96,72 @@ struct TextRegionGrouperTests {
         #expect(TextRegionGrouper.paragraph(in: [], at: .zero) == nil)
         #expect(TextRegionGrouper.paragraph(in: [line("   ", y: 100)], at: CGPoint(x: 10, y: 110)) == nil)
     }
+
+    // MARK: - Word
+
+    /// A line whose words are laid out left to right, 60 pt wide each, starting at `x`.
+    private func lineWithWords(_ words: [String], y: CGFloat, x: CGFloat = 0) -> RecognizedTextLine {
+        let recognized = words.enumerated().map { index, text in
+            RecognizedWord(text: text, frame: CGRect(x: x + CGFloat(index) * 70, y: y, width: 60, height: 20))
+        }
+        return RecognizedTextLine(
+            text: words.joined(separator: " "),
+            frame: CGRect(x: x, y: y, width: CGFloat(words.count) * 70, height: 20),
+            words: recognized
+        )
+    }
+
+    @Test("a point on a word returns that word")
+    func wordUnderPoint() {
+        let lines = [lineWithWords(["alpha", "beta", "gamma"], y: 100)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 100, y: 110)) == "beta")
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 110)) == "alpha")
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 200, y: 110)) == "gamma")
+    }
+
+    @Test("a point in the gap between words picks the nearer word")
+    func wordInGap() {
+        let lines = [lineWithWords(["alpha", "beta"], y: 100)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 63, y: 110)) == "alpha")
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 67, y: 110)) == "beta")
+    }
+
+    @Test("surrounding punctuation is trimmed from the word")
+    func wordPunctuationTrimmed() {
+        let lines = [lineWithWords(["“Hello,", "world!”"], y: 100)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 110)) == "Hello")
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 100, y: 110)) == "world")
+    }
+
+    @Test("a point far from any word returns nil")
+    func wordFarAway() {
+        let lines = [lineWithWords(["alpha"], y: 100)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 500, y: 110)) == nil)
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 300)) == nil)
+    }
+
+    @Test("lines without word boxes give no word")
+    func wordWithoutBoxes() {
+        #expect(TextRegionGrouper.word(in: [line("Hello", y: 100)], at: CGPoint(x: 10, y: 110)) == nil)
+        #expect(TextRegionGrouper.word(in: [], at: .zero) == nil)
+    }
+
+    @Test("a word made only of punctuation is ignored")
+    func wordPunctuationOnly() {
+        let lines = [lineWithWords(["—"], y: 100)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 110)) == nil)
+    }
+
+    @Test("the word on the nearest line wins")
+    func wordNearestLine() {
+        let lines = [lineWithWords(["upper"], y: 100), lineWithWords(["lower"], y: 124)]
+
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 118)) == "upper")
+        #expect(TextRegionGrouper.word(in: lines, at: CGPoint(x: 10, y: 128)) == "lower")
+    }
 }

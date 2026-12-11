@@ -7,6 +7,8 @@ final class MockTranslationService: TranslationServiceProtocol, @unchecked Senda
     var errorToThrow: (any Error)?
     var onTranslate: (@MainActor @Sendable () -> Void)?
     private(set) var translateCallCount = 0
+    private(set) var lastSource: TranslationLanguage?
+    private(set) var lastTarget: TranslationLanguage?
 
     func supportedLanguages() async -> [TranslationLanguage] {
         languages
@@ -29,6 +31,8 @@ final class MockTranslationService: TranslationServiceProtocol, @unchecked Senda
         to target: TranslationLanguage
     ) async throws -> TranslationResult {
         translateCallCount += 1
+        lastSource = source
+        lastTarget = target
         await onTranslate?()
         if let errorToThrow { throw errorToThrow }
         guard let resolvedSource = source ?? detectedLanguage else { throw AppError.languageNotDetected }

@@ -7,6 +7,8 @@ enum TextRegionGrouper {
     private static let maxLineGap: CGFloat = 0.6
     /// How far from a line (in line heights) the point may be and still pick that line.
     private static let pointTolerance: CGFloat = 0.8
+    /// How far from a word (in line heights) the point may be and still pick that word.
+    private static let wordTolerance: CGFloat = 0.4
     /// Lines must share at least this fraction of the narrower line's width to count as one column.
     private static let minHorizontalOverlap: CGFloat = 0.4
 
@@ -30,6 +32,17 @@ enum TextRegionGrouper {
             .map { usable[$0] }
             .sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
         return join(ordered.map(\.text))
+    }
+
+    /// - Returns: the word under `point` (punctuation trimmed), or `nil` when no word is close enough.
+    static func word(in lines: [RecognizedTextLine], at point: CGPoint) -> String? {
+        let candidates = lines.flatMap(\.words).compactMap { word -> (text: String, distance: CGFloat)? in
+            let text = word.text.trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
+            guard !text.isEmpty, !word.frame.isEmpty else { return nil }
+            let distance = distance(from: point, to: word.frame)
+            return distance <= word.frame.height * wordTolerance ? (text, distance) : nil
+        }
+        return candidates.min { $0.distance < $1.distance }?.text
     }
 
     // MARK: - Private

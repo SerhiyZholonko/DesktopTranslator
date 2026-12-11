@@ -15,10 +15,13 @@ struct TranslatorApp: App {
         let settings = SettingsViewModel()
         let doubleCopy = DoubleCopyCoordinator { translator.inputText = $0 }
         doubleCopy.observe(settings)
-        let hover = HoverTranslationCoordinator {
-            if translator.targetLanguage == nil { await translator.loadLanguages() }
-            return translator.targetLanguage
-        }
+        let hover = HoverTranslationCoordinator(
+            targetLanguage: {
+                if translator.targetLanguage == nil { await translator.loadLanguages() }
+                return translator.targetLanguage
+            },
+            sourceLanguage: { translator.sourceLanguage }
+        )
         hover.observe(settings)
         _hover = State(initialValue: hover)
         _translator = State(initialValue: translator)

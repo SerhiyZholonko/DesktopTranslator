@@ -31,7 +31,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Translate on hover (hold ⌥)", isOn: Binding(
+                Toggle("Translate on hover (⌥)", isOn: Binding(
                     get: { viewModel.translateOnHover },
                     set: { viewModel.setTranslateOnHover($0) }
                 ))
@@ -79,7 +79,7 @@ private extension SettingsView {
             Text("Allow Translator in Privacy & Security → Accessibility, then reopen this window.")
                 .foregroundStyle(.orange)
         } else {
-            Text("Point at text in any app and hold ⌥ to translate its paragraph.")
+            Text("Hold ⌥ over text to translate its paragraph; double-tap ⌥ to translate one word.")
         }
     }
 

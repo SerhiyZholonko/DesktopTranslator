@@ -362,6 +362,17 @@
         }
       }
     },
+    "Hold ⌥ over text to translate its paragraph; double-tap ⌥ to translate one word.": {
+      "extractionState": "manual",
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утримуйте ⌥ над текстом, щоб перекласти абзац; двічі натисніть ⌥, щоб перекласти слово."
+          }
+        }
+      }
+    },
     "Language pack is not downloaded: %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -446,17 +457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте Translator, щоб завантажити мови"
-          }
-        }
-      }
-    },
-    "Point at text in any app and hold ⌥ to translate its paragraph.": {
-      "extractionState": "manual",
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Наведіть курсор на текст у будь-якій програмі й утримуйте ⌥, щоб перекласти його абзац."
           }
         }
       }
@@ -703,13 +703,13 @@
         }
       }
     },
-    "Translate on hover (hold ⌥)": {
+    "Translate on hover (⌥)": {
       "extractionState": "manual",
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переклад при наведенні (утримуйте ⌥)"
+            "value": "Переклад при наведенні (⌥)"
           }
         }
       }

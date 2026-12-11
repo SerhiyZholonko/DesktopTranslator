@@ -4,15 +4,21 @@ import ScreenCaptureKit
 import Vision
 
 // MARK: - Protocol
-/// Reads the paragraph of on-screen text under a point. Needs the Screen Recording permission.
+/// How much text to read around the point.
+enum ScreenTextScope: Sendable {
+    case paragraph
+    case word
+}
+
+/// Reads the paragraph or word of on-screen text under a point. Needs the Screen Recording permission.
 protocol ScreenTextReaderProtocol: Sendable {
     /// `true` when the user has allowed the app in System Settings → Privacy & Security → Screen Recording.
     var hasPermission: Bool { get }
     /// Shows the system prompt that leads to the Screen Recording settings.
     func requestPermission()
     /// - Parameter point: global screen coordinates with a top-left origin (like `CGEvent.location`).
-    /// - Returns: the paragraph under the point, or `nil` when there is no text there.
-    func paragraph(at point: CGPoint) async throws -> String?
+    /// - Returns: the paragraph or word under the point, or `nil` when there is no text there.
+    func text(at point: CGPoint, scope: ScreenTextScope) async throws -> String?
 }
 
 // MARK: - Implementation
@@ -29,12 +35,15 @@ struct ScreenCaptureTextReader: ScreenTextReaderProtocol {
         _ = CGRequestScreenCaptureAccess()
     }
 
-    func paragraph(at point: CGPoint) async throws -> String? {
+    func text(at point: CGPoint, scope: ScreenTextScope) async throws -> String? {
         guard hasPermission else { throw AppError.screenRecordingDenied }
         do {
             let capture = try await captureRegion(around: point)
             let lines = try recognizeLines(in: capture.image, region: capture.region)
-            return TextRegionGrouper.paragraph(in: lines, at: point)
+            switch scope {
+            case .paragraph: return TextRegionGrouper.paragraph(in: lines, at: point)
+            case .word: return TextRegionGrouper.word(in: lines, at: point)
+            }
         } catch let error as AppError {
             throw error
         } catch {
@@ -90,16 +99,38 @@ struct ScreenCaptureTextReader: ScreenTextReaderProtocol {
         try VNImageRequestHandler(cgImage: image).perform([request])
 
         return (request.results ?? []).compactMap { observation in
-            guard let text = observation.topCandidates(1).first?.string else { return nil }
-            // Vision boxes are normalized with a bottom-left origin; screen coordinates are top-left.
-            let box = observation.boundingBox
-            let frame = CGRect(
-                x: region.minX + box.minX * region.width,
-                y: region.minY + (1 - box.maxY) * region.height,
-                width: box.width * region.width,
-                height: box.height * region.height
+            guard let candidate = observation.topCandidates(1).first else { return nil }
+            return RecognizedTextLine(
+                text: candidate.string,
+                frame: Self.screenFrame(of: observation.boundingBox, in: region),
+                words: Self.words(of: candidate, in: region)
             )
-            return RecognizedTextLine(text: text, frame: frame)
         }
+    }
+
+    /// Vision boxes are normalized with a bottom-left origin; screen coordinates are top-left.
+    private static func screenFrame(of box: CGRect, in region: CGRect) -> CGRect {
+        CGRect(
+            x: region.minX + box.minX * region.width,
+            y: region.minY + (1 - box.maxY) * region.height,
+            width: box.width * region.width,
+            height: box.height * region.height
+        )
+    }
+
+    private static func words(of candidate: VNRecognizedText, in region: CGRect) -> [RecognizedWord] {
+        var words: [RecognizedWord] = []
+        let text = candidate.string
+        text.enumerateSubstrings(in: text.startIndex..., options: .byWords) { substring, range, _, _ in
+            guard let substring else { return }
+            do {
+                guard let box = try candidate.boundingBox(for: range) else { return }
+                words.append(RecognizedWord(text: substring, frame: screenFrame(of: box.boundingBox, in: region)))
+            } catch {
+                // A word without a box cannot be picked by position; the rest of the line still works.
+                return
+            }
+        }
+        return words
     }
 }

@@ -23,9 +23,13 @@ final class NSEventOptionHoldMonitorService: OptionHoldMonitorServiceProtocol {
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
             let optionDown = flags.contains(.option)
             let others = !flags.intersection([.command, .control, .shift]).isEmpty
+            let time = event.timestamp
             Task { @MainActor [weak self] in
-                guard let change = self?.tracker.modifiersChanged(optionDown: optionDown, otherModifiersDown: others)
-                else { return }
+                guard let change = self?.tracker.modifiersChanged(
+                    optionDown: optionDown,
+                    otherModifiersDown: others,
+                    at: time
+                ) else { return }
                 onChange(change)
             }
         }

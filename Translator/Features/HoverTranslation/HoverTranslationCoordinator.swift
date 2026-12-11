@@ -2,7 +2,8 @@ import AppKit
 import Factory
 import Observation
 
-/// Holding Option over text translates the paragraph under the cursor into a floating panel.
+/// Holding Option over text translates the paragraph under the cursor, and double-tapping Option translates
+/// the word, into a floating panel.
 /// Runs only while the feature is on and both permissions (Accessibility, Screen Recording) are granted.
 @MainActor
 final class HoverTranslationCoordinator {
@@ -19,6 +20,7 @@ final class HoverTranslationCoordinator {
 
     private let holdDelay: Duration
     private let targetLanguage: @MainActor () async -> TranslationLanguage?
+    private let sourceLanguage: @MainActor () -> TranslationLanguage?
     private let mouseLocation: @MainActor () -> CGPoint
     private let primaryScreenHeight: @MainActor () -> CGFloat
     private var anchor: CGPoint?
@@ -27,14 +29,18 @@ final class HoverTranslationCoordinator {
     /// - Parameters:
     ///   - holdDelay: how long Option must stay down before the translation starts.
     ///   - targetLanguage: the language to translate into (the main translator's current target).
+    ///   - sourceLanguage: the language chosen in the main translator, or `nil` for automatic detection.
+    ///     With automatic detection English is assumed, because detecting a single word is unreliable.
     init(
         holdDelay: Duration = .milliseconds(400),
         targetLanguage: @escaping @MainActor () async -> TranslationLanguage?,
+        sourceLanguage: @escaping @MainActor () -> TranslationLanguage? = { nil },
         mouseLocation: @escaping @MainActor () -> CGPoint = { NSEvent.mouseLocation },
         primaryScreenHeight: @escaping @MainActor () -> CGFloat = { NSScreen.screens.first?.frame.height ?? 0 }
     ) {
         self.holdDelay = holdDelay
         self.targetLanguage = targetLanguage
+        self.sourceLanguage = sourceLanguage
         self.mouseLocation = mouseLocation
         self.primaryScreenHeight = primaryScreenHeight
     }
@@ -92,6 +98,12 @@ final class HoverTranslationCoordinator {
                 }
                 await self.translateUnderCursor()
             }
+        case .startedWord:
+            // A double tap is deliberate, so there is no delay.
+            activeTask?.cancel()
+            activeTask = Task { [weak self] in
+                await self?.translateUnderCursor(scope: .word)
+            }
         case .ended, .interrupted:
             cancelAndHide()
         case .cursorMoved:
@@ -103,17 +115,17 @@ final class HoverTranslationCoordinator {
         }
     }
 
-    func translateUnderCursor() async {
+    func translateUnderCursor(scope: ScreenTextScope = .paragraph) async {
         let mouse = mouseLocation()
         anchor = mouse
         // Vision and ScreenCaptureKit use a top-left origin; AppKit's mouse position has a bottom-left one.
         let screenPoint = CGPoint(x: mouse.x, y: primaryScreenHeight() - mouse.y)
         guard let target = await targetLanguage() else { return }
         do {
-            guard let text = try await reader.paragraph(at: screenPoint) else { return }
+            guard let text = try await reader.text(at: screenPoint, scope: scope) else { return }
             guard !Task.isCancelled else { return }
             panel.show(.loading, near: mouse)
-            let result = try await translation.translate(text, from: nil, to: target)
+            let result = try await translation.translate(text, from: source(for: target), to: target)
             guard !Task.isCancelled else { return }
             panel.show(.translation(result.translatedText), near: mouse)
         } catch {
@@ -123,6 +135,14 @@ final class HoverTranslationCoordinator {
     }
 
     // MARK: - Private
+    /// The language chosen in the main translator, else English; `nil` (detect) only when the target is English,
+    /// since translating English into English is pointless.
+    private func source(for target: TranslationLanguage) -> TranslationLanguage? {
+        if let selected = sourceLanguage() { return selected }
+        let english = TranslationLanguage(Locale.Language(identifier: "en"))
+        return english.id == target.id ? nil : english
+    }
+
     private static func isActive(_ settings: SettingsViewModel) -> Bool {
         settings.translateOnHover && settings.isAccessibilityTrusted && settings.hasScreenRecordingPermission
     }

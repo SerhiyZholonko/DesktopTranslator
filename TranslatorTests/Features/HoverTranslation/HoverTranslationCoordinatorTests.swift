@@ -20,6 +20,7 @@ extension ContainerDependentTests {
         final class Environment {
             var mouse = CGPoint(x: 100, y: 700)
             var target: TranslationLanguage? = .fixture("uk")
+            var source: TranslationLanguage?
         }
         let environment = Environment()
 
@@ -37,6 +38,7 @@ extension ContainerDependentTests {
             return HoverTranslationCoordinator(
                 holdDelay: holdDelay,
                 targetLanguage: { environment.target },
+                sourceLanguage: { environment.source },
                 mouseLocation: { environment.mouse },
                 primaryScreenHeight: { 900 }
             )
@@ -109,6 +111,41 @@ extension ContainerDependentTests {
             #expect(reader.requestedPoints.isEmpty)
         }
 
+        // MARK: - Source language
+
+        @Test("with automatic source detection English is assumed")
+        func defaultsToEnglish() async {
+            reader.paragraphToReturn = "Describe"
+            let sut = makeSUT()
+
+            await sut.translateUnderCursor(scope: .word)
+
+            #expect(translation.lastSource?.id == "en")
+            #expect(translation.lastTarget?.id == "uk")
+        }
+
+        @Test("a source language chosen in the main translator wins")
+        func usesSelectedSource() async {
+            environment.source = .fixture("de")
+            reader.paragraphToReturn = "Hallo"
+            let sut = makeSUT()
+
+            await sut.translateUnderCursor()
+
+            #expect(translation.lastSource?.id == "de")
+        }
+
+        @Test("with English as the target the language is detected instead")
+        func englishTargetDetects() async {
+            environment.target = .fixture("en")
+            reader.paragraphToReturn = "Привіт"
+            let sut = makeSUT()
+
+            await sut.translateUnderCursor()
+
+            #expect(translation.lastSource == nil)
+        }
+
         // MARK: - Gesture
 
         @Test("holding Option translates after the delay")
@@ -145,6 +182,41 @@ extension ContainerDependentTests {
             await sut.activeTask?.value
 
             sut.handle(change)
+
+            #expect(panel.isVisible == false)
+        }
+
+        @Test("a double tap translates a word at once, without the hold delay")
+        func doubleTapTranslatesWord() async {
+            reader.paragraphToReturn = "Hello"
+            let sut = makeSUT(holdDelay: .seconds(10))
+
+            sut.handle(.startedWord)
+            await sut.activeTask?.value
+
+            #expect(reader.requestedScopes == [.word])
+            #expect(panel.lastContent == .translation("translated: Hello"))
+        }
+
+        @Test("a hold reads a paragraph")
+        func holdReadsParagraph() async {
+            reader.paragraphToReturn = "Hello"
+            let sut = makeSUT()
+
+            sut.handle(.started)
+            await sut.activeTask?.value
+
+            #expect(reader.requestedScopes == [.paragraph])
+        }
+
+        @Test("releasing after a double tap hides the panel")
+        func doubleTapReleaseHides() async {
+            reader.paragraphToReturn = "Hello"
+            let sut = makeSUT()
+            sut.handle(.startedWord)
+            await sut.activeTask?.value
+
+            sut.handle(.ended)
 
             #expect(panel.isVisible == false)
         }
