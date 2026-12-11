@@ -8,7 +8,8 @@ xcuserdata/
 # CocoaPods (dependencies are installed locally; Podfile and Podfile.lock stay tracked)
 Pods/
 
-# Claude Code: local settings, scratch and worktrees. Shared project rules (.claude/rules) and CLAUDE.md stay tracked.
+# Claude Code: project rules, local settings, scratch and worktrees (CLAUDE.md stays tracked)
+.claude/rules/
 .claude/settings.local.json
 .claude/worktrees/
 .claude/scratchpad/
