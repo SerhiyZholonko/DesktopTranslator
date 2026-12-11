@@ -1,0 +1,55 @@
+name: Translator
+options:
+  bundleIdPrefix: com.serhii
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+packages:
+  Factory:
+    url: https://github.com/hmlongco/Factory
+    from: 2.4.0
+targets:
+  Translator:
+    type: application
+    platform: macOS
+    sources:
+      - Translator
+    dependencies:
+      - package: Factory
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.serhii.Translator
+        PRODUCT_NAME: Translator
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Translator
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  TranslatorTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - TranslatorTests
+    dependencies:
+      - target: Translator
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.serhii.TranslatorTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Translator:
+    build:
+      targets:
+        Translator: all
+        TranslatorTests: [test]
+    test:
+      targets:
+        - TranslatorTests
