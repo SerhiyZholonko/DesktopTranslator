@@ -19,7 +19,11 @@ struct TranslationHistoryMergerTests {
     func duplicateMovesToTop() {
         let target = TranslationRecord.fixture(source: "Hello", date: base, isFavorite: true)
         let other = TranslationRecord.fixture(source: "Bye", date: base.addingTimeInterval(100))
-        let new = TranslationRecord.fixture(source: "Hello", translated: "Вітаю", date: base.addingTimeInterval(900))
+        let new = TranslationRecord.fixture(
+            source: "Hello",
+            translated: "Вітаю",
+            date: base.addingTimeInterval(900)
+        )
 
         let result = TranslationHistoryMerger.merge(new, into: [other, target])
 
@@ -77,7 +81,11 @@ struct TranslationHistoryMergerTests {
         var records = (0..<TranslationHistoryMerger.limit).map { index in
             TranslationRecord.fixture(source: "text \(index)", date: base.addingTimeInterval(Double(index) * 1_000))
         }
-        let favorite = TranslationRecord.fixture(source: "keep me", date: base.addingTimeInterval(-5_000), isFavorite: true)
+        let favorite = TranslationRecord.fixture(
+            source: "keep me",
+            date: base.addingTimeInterval(-5_000),
+            isFavorite: true
+        )
         records.reverse()
         records.append(favorite)
         let new = TranslationRecord.fixture(source: "brand new", date: base.addingTimeInterval(999_999))

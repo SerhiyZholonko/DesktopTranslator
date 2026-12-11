@@ -22,13 +22,17 @@ struct TranslatorCommands: Commands {
             .keyboardShortcut("c", modifiers: [.command, .shift])
             .disabled(!isTranslating || translator.result == nil)
 
-            Button(translator.isSpeaking ? "Stop Reading" : "Read Aloud") {
+            Button(translator.isSpeaking ? LocalizedStringKey("Stop Reading") : LocalizedStringKey("Read Aloud")) {
                 Task { await translator.toggleSpeech() }
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
             .disabled(!isTranslating || (translator.result == nil && !translator.isSpeaking))
 
-            Button(translator.isFavorite ? "Remove from Favorites" : "Add to Favorites") {
+            Button(
+                translator.isFavorite
+                    ? LocalizedStringKey("Remove from Favorites")
+                    : LocalizedStringKey("Add to Favorites")
+            ) {
                 translator.toggleFavorite()
             }
             .keyboardShortcut("d", modifiers: .command)

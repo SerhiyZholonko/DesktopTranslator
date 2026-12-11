@@ -52,6 +52,10 @@ All registered in `Translator/Core/DI/Container+Registration.swift`.
 ⇧⌘S обмін мов · ⇧⌘C копіювати · ⇧⌘R озвучити · ⌘D вибране · ⇧⌘⌫ очистити · ⌘1/2/3 розділи.
 Застосунок має одне вікно (`Window`), стан VM-ів живе в `TranslatorApp`.
 
+## Localization
+
+en (базова) + uk у `Translator/Resources/Localizable.xcstrings` (ключ = англійський рядок). SwiftUI-літерали локалізуються автоматично; рядки типу `String` — через `String(localized:)`; тернарні заголовки — `LocalizedStringKey("…")`. Нові рядки додавати в каталог із перекладом uk. Перевірка: `open -n Translator.app --args -AppleLanguages "(uk)"`.
+
 ## Planned
 
-- Локалізація (String Catalog uk/en), іконка, менюбар-віджет, режим розмови
+- Іконка, менюбар-віджет, режим розмови

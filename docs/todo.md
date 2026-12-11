@@ -110,3 +110,15 @@
 - Інтерфейс англійською; додати String Catalog (uk/en).
 - Історія в UserDefaults — при зростанні перенести у файл.
 - Іконка застосунку, режим розмови, менюбар-віджет, підпис і нотаризація для поширення.
+
+---
+
+## Локалізація (uk/en)
+
+- [x] 7a: `Translator/Resources/Localizable.xcstrings` (47 ключів, en — базова, uk — переклад, плюрали для `%lld characters`); `developmentLanguage: en`, `LOCALIZATION_PREFERS_STRING_CATALOGS`, `SWIFT_EMIT_LOC_STRINGS`; `AppError` і повідомлення VM через `String(localized:)`; `SidebarSection.title` → `LocalizedStringResource`; `LocalizationTests` (присутність `uk.lproj`, ключі, плейсхолдери). 58 тестів проходять.
+- [x] 7b: в'ю й меню — рядки, що SwiftUI не локалізує автоматично: тернарні заголовки (`isSpeaking ? "…" : "…"`), `LanguagePicker.title/autoLabel` (`String` → `LocalizedStringKey`), `sourceAutoLabel`, `.navigationTitle(… ? … : …)`, `.help(… ? … : …)`, заголовки в `TranslatorCommands`.
+
+### Нотатки 7b (2026-12-11)
+- Тернарні заголовки/підказки загорнуто в `LocalizedStringKey(...)` (інакше `cond ? "A" : "B"` стає `String` і не локалізується); `LanguagePicker.title/autoLabel` і `sourceAutoLabel` → `LocalizedStringKey`.
+- Запуск з `-AppleLanguages "(uk)"`: вікно «Перекладач», сайдбар, пікери, плейсхолдер, лічильник («0 символів») і кнопки — українською (перевірено скріншотом головного екрана). Історія/Вибране, меню, діалоги й алерти візуально не перевірені.
+- 58 тестів проходять.

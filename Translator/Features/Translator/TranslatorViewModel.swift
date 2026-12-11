@@ -165,7 +165,7 @@ final class TranslatorViewModel {
             currentRecord = try history.record(translation)
         } catch {
             currentRecord = nil
-            errorMessage = "Could not save to history: \(error.localizedDescription)"
+            errorMessage = String(localized: "Could not save to history: \(error.localizedDescription)")
         }
     }
 }

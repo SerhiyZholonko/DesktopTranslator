@@ -11,12 +11,12 @@ enum AppError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .emptyInput: "Enter some text to translate."
-        case .sameLanguage: "Source and target languages are the same."
-        case .languageNotDetected: "Could not detect the language of the text."
-        case .languageNotInstalled(let pair): "Language pack is not downloaded: \(pair)."
-        case .unsupportedLanguagePair: "This language pair is not supported."
-        case .speechUnavailable(let language): "No voice is installed for \(language)."
+        case .emptyInput: String(localized: "Enter some text to translate.")
+        case .sameLanguage: String(localized: "Source and target languages are the same.")
+        case .languageNotDetected: String(localized: "Could not detect the language of the text.")
+        case .languageNotInstalled(let pair): String(localized: "Language pack is not downloaded: \(pair).")
+        case .unsupportedLanguagePair: String(localized: "This language pair is not supported.")
+        case .speechUnavailable(let language): String(localized: "No voice is installed for \(language).")
         case .unknown(let message): message
         }
     }

@@ -15,7 +15,7 @@ struct HistoryView: View {
 
     var body: some View {
         content
-            .navigationTitle(mode == .history ? "History" : "Favorites")
+            .navigationTitle(mode == .history ? LocalizedStringKey("History") : LocalizedStringKey("Favorites"))
             .toolbar {
                 if mode == .history {
                     ToolbarItem {
@@ -107,7 +107,9 @@ private struct HistoryRow: View {
                     .foregroundStyle(record.isFavorite ? Color.yellow : Color.secondary)
             }
             .buttonStyle(.plain)
-            .help(record.isFavorite ? "Remove from favorites" : "Add to favorites")
+            .help(record.isFavorite
+                  ? LocalizedStringKey("Remove from favorites")
+                  : LocalizedStringKey("Add to favorites"))
         }
         .padding(.vertical, 4)
         .contextMenu {

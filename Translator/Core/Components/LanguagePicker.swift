@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct LanguagePicker: View {
-    let title: String
+    let title: LocalizedStringKey
     let languages: [TranslationLanguage]
     /// When set, a "nil" choice is offered with this label (used for source auto-detection).
-    var autoLabel: String?
+    var autoLabel: LocalizedStringKey?
     @Binding var selection: TranslationLanguage?
 
     var body: some View {

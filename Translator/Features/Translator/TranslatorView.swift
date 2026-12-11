@@ -75,7 +75,7 @@ struct TranslatorView: View {
         .background(.bar)
     }
 
-    private var sourceAutoLabel: String {
+    private var sourceAutoLabel: LocalizedStringKey {
         if let detected = viewModel.detectedLanguage {
             return "Detected: \(detected.displayName)"
         }
@@ -197,21 +197,25 @@ private struct ResultPane: View {
             HStack {
                 Spacer()
                 Button(
-                    isSpeaking ? "Stop Reading" : "Read Aloud",
+                    isSpeaking ? LocalizedStringKey("Stop Reading") : LocalizedStringKey("Read Aloud"),
                     systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2",
                     action: onToggleSpeech
                 )
                 .labelStyle(.iconOnly)
-                .help(isSpeaking ? "Stop reading" : "Read the translation aloud (⇧⌘R)")
+                .help(isSpeaking
+                      ? LocalizedStringKey("Stop reading")
+                      : LocalizedStringKey("Read the translation aloud (⇧⌘R)"))
                 .disabled(result == nil)
                 Button(
-                    isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                    isFavorite ? LocalizedStringKey("Remove from Favorites") : LocalizedStringKey("Add to Favorites"),
                     systemImage: isFavorite ? "star.fill" : "star",
                     action: onToggleFavorite
                 )
                 .labelStyle(.iconOnly)
                 .foregroundStyle(isFavorite ? Color.yellow : Color.primary)
-                .help(isFavorite ? "Remove from favorites (⌘D)" : "Add to favorites (⌘D)")
+                .help(isFavorite
+                      ? LocalizedStringKey("Remove from favorites (⌘D)")
+                      : LocalizedStringKey("Add to favorites (⌘D)"))
                 .disabled(!canFavorite)
                 Button("Copy", systemImage: "doc.on.doc") {
                     guard let result else { return }
