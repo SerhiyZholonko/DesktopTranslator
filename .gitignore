@@ -19,3 +19,6 @@ CLAUDE.local.md
 # Swift Package Manager / Xcode build artifacts
 .build/
 *.xcuserstate
+
+# Working notes (plan and lessons) stay local
+docs/
