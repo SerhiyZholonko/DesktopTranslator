@@ -4,3 +4,17 @@ DerivedData/
 xcuserdata/
 *.xcodeproj
 .swiftpm/
+
+# CocoaPods (dependencies are installed locally; Podfile and Podfile.lock stay tracked)
+Pods/
+
+# Claude Code: local settings, scratch and worktrees. Shared project rules (.claude/rules) and CLAUDE.md stay tracked.
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scratchpad/
+.claude/*.local.*
+CLAUDE.local.md
+
+# Swift Package Manager / Xcode build artifacts
+.build/
+*.xcuserstate
